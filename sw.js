@@ -14,7 +14,7 @@
 // bump, an interrupted post-deploy refresh (a train dipping in and out of
 // signal) can serve a new module and a stale one from network-first and
 // splice them, white-screening on a changed export. Bumping is always safe.
-const CACHE_VERSION = "bonmot-v6";
+const CACHE_VERSION = "bonmot-v7";
 
 const SHELL = [
   "./",
@@ -66,7 +66,7 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))),
+        Promise.all(keys.filter((k) => k.startsWith("bonmot-") && k !== CACHE_VERSION).map((k) => caches.delete(k))),
       )
       .then(() => self.clients.claim()),
   );
