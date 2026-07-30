@@ -152,6 +152,19 @@
     "method-of-loci",
     "learning"
    ]
+  },
+  {
+   "id": "bridge",
+   "label": "Bridge: SAYC conventions",
+   "blurb": "The numbers and ladders every auction assumes. Pairs with the Finesse bridge trainer.",
+   "group": "Cards",
+   "tags": [
+    "bridge",
+    "sayc",
+    "conventions",
+    "bidding",
+    "cards"
+   ]
   }
  ],
  "cards": [
@@ -1919,6 +1932,226 @@
    "answer": "Elaboration means processing new material by connecting it to existing knowledge, making it personal, vivid, bizarre, or emotional rather than repeating it flat. The deeper and more connected the processing, the stronger and more retrievable the memory.",
    "source": "Memory science",
    "hook": "Picture wrapping a bare fact in colorful gift paper made from your own memories and opinions before handing it off to long term memory."
+  },
+  {
+   "id": "kn:bridge:001",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "1NT opening",
+   "answer": "15 to 17 HCP and balanced shape: no singleton or void, at most one doubleton. The most descriptive opening in the system, and the platform Stayman, transfers, and Gerber all stand on.",
+   "hook": "A 16, give or take 1.",
+   "reverse": "Which opening shows a balanced hand of 15 to 17 HCP?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:002",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "2NT opening",
+   "answer": "20 to 21 HCP, balanced. One bid describes the whole hand; responder adds points and places the contract.",
+   "hook": "The bid spells itself: 2NT, 20 to 21.",
+   "reverse": "Which opening shows a balanced 20 to 21 HCP?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:003",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Strong 2 club opening",
+   "answer": "22 or more points, or a hand within one trick of game. Artificial and forcing: it says nothing about clubs, and partner may never pass it. Responder bids 2 diamonds as a waiting move with almost any hand.",
+   "hook": "Two clubs, two 2s: 22. And the waiting answer is the cheapest step, 2 diamonds.",
+   "reverse": "Which opening shows 22 or more points and is forcing and artificial?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:004",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Major suit openings",
+   "answer": "1 heart or 1 spade promises a five card suit and opening count: 13 total points by the book, 12 in the home game. With no five card major, open the longer minor: 1 diamond with four or more, 1 club on three.",
+   "hook": "Majors need a handful: five cards. Clubs are the last resort: three is enough.",
+   "reverse": "How long must a suit be to open 1 heart or 1 spade?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:005",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Weak two bids",
+   "answer": "2 diamonds, 2 hearts, or 2 spades: a decent six card suit with 5 to 11 points, most honors inside the long suit. A preempt: you expect to lose the auction and want their side starting a level higher.",
+   "hook": "Cards equal level plus four: a 2 bid shows 6 cards. Points stay under an opening.",
+   "reverse": "Which opening shows a six card suit and 5 to 11 points?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:006",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Three level preempts",
+   "answer": "A seven card suit with weak values, opened directly at the three level. Same logic as a weak two, one card and one level higher.",
+   "hook": "Level plus four again: a 3 bid shows 7 cards.",
+   "reverse": "How many cards does a direct three level preempt promise?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:007",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Stayman",
+   "answer": "After partner opens 1NT, 2 clubs asks for a four card major. It needs 8 or more points and at least one four card major; it says nothing about clubs.",
+   "hook": "The 8 ball asks: 8 points and a four card major buy the question.",
+   "reverse": "After a 1NT opening, which bid asks partner for a four card major, and what does it require?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:008",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Stayman replies",
+   "answer": "Opener answers the 2 club ask up the ladder: 2 diamonds with no four card major, 2 hearts with four hearts (hearts first even holding both majors), 2 spades with four spades.",
+   "hook": "Denial is cheapest, then climb: diamonds no, hearts, spades.",
+   "reverse": "After 1NT then 2 clubs, what do the three replies mean?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:009",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Jacoby transfers",
+   "answer": "After partner opens 1NT, bid the suit below your five card major: 2 diamonds shows hearts, 2 hearts shows spades. Works at any point count, and opener must complete so the strong hand stays hidden as declarer.",
+   "hook": "Point from the door below; opener steps up one. Zero points is enough.",
+   "reverse": "After a 1NT opening, how do you show a five card major, and who becomes declarer?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:010",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "The transfer command",
+   "answer": "Opener never passes a transfer. 2 diamonds commands 2 hearts, 2 hearts commands 2 spades, no judgment involved; responder's next call sets the level.",
+   "hook": "A transfer is a command, not a suggestion.",
+   "reverse": "May opener ever pass partner's Jacoby transfer?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:011",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Jacoby 2NT",
+   "answer": "Opposite partner's 1 heart or 1 spade opening, 2NT shows 13 or more points with four card trump support: the game forcing raise. Opener answers by bidding a singleton or void at the three level. The direct jump to game is the weak, shapely raise instead.",
+   "hook": "The strong raise hides low; the jump to game is the bluff.",
+   "reverse": "Opposite a major opening, which bid makes the strong game forcing raise, and what does the direct jump to game mean?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:012",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "The raise ladder",
+   "answer": "Supporting partner's major with three or more trumps: 6 to 9 support points raise one level, 10 to 12 with four trumps jump (the limit raise, invitational), 13 or more force to game through Jacoby 2NT. With a fit, count shortness too: void 5, singleton 3, doubleton 1.",
+   "hook": "The raise thermometer: whisper one level on 6 to 9, shout a jump on 10 to 12, drive to game on 13.",
+   "reverse": "What are the three point bands for raising partner's major, and what does each bid?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:013",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "The two level promise",
+   "answer": "A response in a new suit at the two level promises 10 or more points. At the one level a new suit needs only 6. In SAYC the two over one forces one round, not to game.",
+   "hook": "Climbing a level costs a dime: 10 points.",
+   "reverse": "How many points does a new suit response at the two level promise?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:014",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Blackwood",
+   "answer": "With a trump fit agreed and slam in view, 4NT asks for aces: 5 clubs shows 0 or 4, 5 diamonds 1, 5 hearts 2, 5 spades 3. A following 5NT asks kings the same way and promises all four aces are held.",
+   "hook": "Suits count from zero, alphabetically: club 0, diamond 1, heart 2, spade 3. Club doubles as all four.",
+   "reverse": "After 4NT Blackwood, what do the four suit replies show?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:015",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "The Blackwood trap",
+   "answer": "Never ask with a void or with two fast losers in an unbid suit: the answer counts aces but cannot say which they are, and the 5 level may already be too high.",
+   "hook": "Blackwood counts aces; it cannot name them.",
+   "reverse": "Name the two hand types that should never launch Blackwood.",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:016",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Gerber",
+   "answer": "Directly over partner's 1NT or 2NT opening, a jump to 4 clubs asks aces: 4 diamonds 0 or 4, 4 hearts 1, 4 spades 2, 4NT 3. Needed because 4NT over a notrump opening is a quantitative raise invite, not an ask.",
+   "hook": "When notrump talks, clubs ask: the same ladder as Blackwood, one floor down.",
+   "reverse": "Over a notrump opening, which bid asks for aces and why not 4NT?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:017",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Takeout double",
+   "answer": "Over an opponent's opening bid: opening values, shortness in their suit, and support (three or more) for every unbid suit. It commands partner to pick a suit, and partner must answer even with nothing; passing converts it to penalty.",
+   "hook": "Short in theirs, help for the rest: the double says partner, pick. And partner may not pass.",
+   "reverse": "What three things does a takeout double promise, and what must partner do?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:018",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Overcalls",
+   "answer": "A one level overcall shows 8 to 16 points and a good five card suit, ideally two of the top three honors. The two level needs sound opening values. Suit quality outranks point count: partner will lead this suit.",
+   "hook": "Suit first, points second: two of the top three honors buy the overcall.",
+   "reverse": "What does a one level overcall promise in points and suit quality?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:019",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "1NT overcall",
+   "answer": "Over their opening: 15 to 18 balanced with at least one stopper in their suit. A point stronger than an opening 1NT because the position is more dangerous.",
+   "hook": "A notrump overcall outbids a notrump opening by a point: 15 to 18, stopper included.",
+   "reverse": "What does a 1NT overcall show?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:020",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Rule of 20",
+   "answer": "On borderline openings, add your HCP to the lengths of your two longest suits: at 20 or more, open in first or second seat. 11 HCP with 5 and 4 makes 20 and opens; a flat 4 3 3 3 never qualifies.",
+   "hook": "Shape is tricks that points cannot see. 4333 never counts.",
+   "reverse": "State the Rule of 20 and the shape it never rewards.",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:021",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Game targets",
+   "answer": "Game needs about 25 combined points: 3NT takes 9 tricks, 4 hearts or 4 spades take 10, 5 of a minor takes 11, which is why the minor game is usually bypassed for 3NT.",
+   "hook": "A quarter buys the game: 25.",
+   "reverse": "How many combined points make game, and how many tricks does each game contract need?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
+  },
+  {
+   "id": "kn:bridge:022",
+   "deck": "bridge",
+   "type": "qa",
+   "prompt": "Slam targets",
+   "answer": "A small slam wants about 33 combined points for 12 tricks; a grand slam wants about 37 for all 13. Check aces on the way: points promise power, Blackwood proves the aces.",
+   "hook": "33 for the small slam; add 4 for the grand: 37.",
+   "reverse": "How many combined points suggest a small slam and a grand slam?",
+   "source": "ACBL SAYC booklet, via the Finesse bridge trainer"
   }
  ]
 }
