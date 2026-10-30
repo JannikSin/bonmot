@@ -27,7 +27,9 @@ export function createPlacementView(ctx) {
 
   async function answer(knewIt) {
     walk.push(tier);
-    if (knewIt) {
+    // A re-run must keep progress (the Shelf promises it): never overwrite
+    // a word already in learning or buried by a flag.
+    if (knewIt && !progress.has(word.id)) {
       const p = knownProgress(word.id, new Date());
       progress.set(word.id, p);
       await saveProgress(p);
