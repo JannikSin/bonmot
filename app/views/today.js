@@ -32,8 +32,11 @@ export function createTodayView(ctx) {
   // waits for tomorrow, so one stubborn word can never trap the session.
   let sessionLapses = new Map();
 
+  let sessionDay = null;
+
   function start() {
     const day = today();
+    sessionDay = day;
     if (meta.introDay !== day) {
       meta.introDay = day;
       meta.introUsedToday = 0;
@@ -292,5 +295,9 @@ export function createTodayView(ctx) {
     else if (act === "flag") await onFlag();
   }
 
-  return { render, onAction, restart: start };
+  // True once the session was built on an earlier day (app resumed from
+  // memory overnight), so the caller can rebuild it for today.
+  const isStale = () => session !== null && sessionDay !== today();
+
+  return { render, onAction, restart: start, isStale };
 }

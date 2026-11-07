@@ -144,6 +144,18 @@ async function boot() {
     go(btn.dataset.route);
   });
 
+  // A home-screen app often resumes from memory instead of reloading, so
+  // a session built yesterday would otherwise linger as "nothing due".
+  // On return to a new day, drop the stale Today session; reviews and
+  // progress are already saved per card, so nothing is lost.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    if (todayView && todayView.isStale()) {
+      todayView = null;
+      if (route === "today") render();
+    }
+  });
+
   // Live deck search (Review tab). Re-render on each keystroke and put
   // focus and caret back, since render replaces the whole view.
   viewEl.addEventListener("input", (e) => {
