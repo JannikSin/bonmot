@@ -180,7 +180,7 @@ async function boot() {
     if (e.key === " " || e.key === "Enter") {
       if (click(".actions .primary")) e.preventDefault();
     } else if (e.key === "1") {
-      click('.actions [data-act="again"], .actions [data-act="shaky"], .actions [data-act="know"]');
+      click('.actions [data-act="again"], .actions [data-act="shaky"]');
     } else if (e.key === "2") {
       click('.actions [data-act="good"], .actions [data-act="still"], .actions [data-act="continue"]');
     }
