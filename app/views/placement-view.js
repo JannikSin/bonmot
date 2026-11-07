@@ -27,7 +27,9 @@ export function createPlacementView(ctx) {
 
   async function answer(knewIt) {
     walk.push(tier);
-    if (knewIt) {
+    // Re-running placement must keep all progress: only a word with no
+    // record yet is pre-burned, so a reviewed or buried word is untouched.
+    if (knewIt && !progress.has(word.id)) {
       const p = knownProgress(word.id, new Date());
       progress.set(word.id, p);
       await saveProgress(p);

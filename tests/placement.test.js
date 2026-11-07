@@ -56,6 +56,27 @@ test("a strong reader converges high, a struggling one low", () => {
   assert.equal(estimateTier(weakWalk), 1);
 });
 
+test("re-running placement never overwrites an existing word's progress", async () => {
+  const { createPlacementView } = await import("../app/views/placement-view.js");
+  const word = { id: "only", word: "only", pos: "adj", tier: 2 };
+  const bank = { words: [word] };
+  const existing = { id: "only", state: "review", reps: 9 };
+  const progress = new Map([["only", existing]]);
+  let saves = 0;
+  const view = createPlacementView({
+    bank,
+    progress,
+    meta: {},
+    saveProgress: async () => saves++,
+    saveMeta: async () => {},
+    onFinished: () => {},
+  });
+  view.render({ innerHTML: "" });
+  await view.onAction("yes");
+  assert.equal(progress.get("only"), existing);
+  assert.equal(saves, 0);
+});
+
 test("an alternating reader lands mid-scale", () => {
   let tier = START_TIER;
   const walk = [];
