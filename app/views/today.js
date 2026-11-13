@@ -141,7 +141,9 @@ export function createTodayView(ctx) {
   }
 
   function render(el) {
-    if (!session) start();
+    // A finished session from an earlier day (app kept suspended overnight)
+    // gives way to today's session instead of yesterday's done screen.
+    if (!session || (!current() && meta.introDay !== today())) start();
     const item = current();
     if (!item) {
       onDone();

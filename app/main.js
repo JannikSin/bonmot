@@ -15,6 +15,7 @@ import { createReviewView } from "./views/review.js";
 import { createMapView } from "./views/map.js";
 import { createShelfView } from "./views/shelf.js";
 import { createPlacementView } from "./views/placement-view.js";
+import { dayStr } from "./stats.js";
 
 const viewEl = document.getElementById("view");
 const navEl = document.getElementById("nav");
@@ -108,6 +109,12 @@ async function boot() {
       todayView.render(viewEl);
     }
   }
+
+  // Waking a suspended app on a new day: redraw Today so a finished
+  // session from yesterday rolls over to today's (today.js render).
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && route === "today" && meta.introDay !== dayStr()) render();
+  });
 
   viewEl.addEventListener("click", async (e) => {
     const routeBtn = e.target.closest("[data-route]");
