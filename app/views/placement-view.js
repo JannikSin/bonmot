@@ -27,7 +27,9 @@ export function createPlacementView(ctx) {
 
   async function answer(knewIt) {
     walk.push(tier);
-    if (knewIt) {
+    // Only pre-burn a word with no record yet: a re-run must never wipe
+    // real FSRS history or un-bury a flagged word (Shelf promises this).
+    if (knewIt && !progress.has(word.id)) {
       const p = knownProgress(word.id, new Date());
       progress.set(word.id, p);
       await saveProgress(p);
