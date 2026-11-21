@@ -186,6 +186,16 @@ async function boot() {
     }
   });
 
+  // Reopening the installed app the next morning resumes the in-memory
+  // page; repaint Today so it rebuilds for the new day instead of showing
+  // yesterday's finished session. Only on a day change, so a card being
+  // typed into is never wiped by a quick app switch.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && route === "today" && todayView && todayView.stale()) {
+      render();
+    }
+  });
+
   render();
 }
 

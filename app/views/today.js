@@ -23,6 +23,7 @@ const today = dayStr;
 export function createTodayView(ctx) {
   const { bank, progress, meta, saveProgress, saveMeta } = ctx;
   let session = null;
+  let sessionDay = null; // dayStr the session was built on
   let revealed = false;
   let flagArmed = false;
   let writeMode = false; // persists across cards in a session
@@ -39,6 +40,7 @@ export function createTodayView(ctx) {
       meta.introUsedToday = 0;
     }
     session = buildSession(bank, progress, meta, new Date());
+    sessionDay = day;
     counts = { reviewed: 0, correct: 0, introduced: 0 };
     sessionLapses = new Map();
     revealed = false;
@@ -141,7 +143,9 @@ export function createTodayView(ctx) {
   }
 
   function render(el) {
-    if (!session) start();
+    // iOS keeps an installed app in memory overnight, so a session built
+    // yesterday must not be shown today: rebuild it on a new day.
+    if (!session || stale()) start();
     const item = current();
     if (!item) {
       onDone();
@@ -292,5 +296,9 @@ export function createTodayView(ctx) {
     else if (act === "flag") await onFlag();
   }
 
-  return { render, onAction, restart: start };
+  function stale() {
+    return session !== null && sessionDay !== today();
+  }
+
+  return { render, onAction, restart: start, stale };
 }
