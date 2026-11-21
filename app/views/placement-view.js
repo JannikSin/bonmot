@@ -27,7 +27,9 @@ export function createPlacementView(ctx) {
 
   async function answer(knewIt) {
     walk.push(tier);
-    if (knewIt) {
+    // A re-run must never overwrite a word already being learned or a
+    // flagged (buried) entry; "I know it" only seeds untouched words.
+    if (knewIt && !progress.has(word.id)) {
       const p = knownProgress(word.id, new Date());
       progress.set(word.id, p);
       await saveProgress(p);
