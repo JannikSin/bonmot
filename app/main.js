@@ -188,6 +188,8 @@ async function boot() {
     if (e.key === " " || e.key === "Enter") {
       if (click(".actions .primary")) e.preventDefault();
     } else if (e.key === "1") {
+      // "Already know it" (data-act="know") is deliberately not on 1: it
+      // burns a word for weeks, so it takes a real tap.
       click('.actions [data-act="again"], .actions [data-act="shaky"]');
     } else if (e.key === "2") {
       click('.actions [data-act="good"], .actions [data-act="still"], .actions [data-act="continue"]');
