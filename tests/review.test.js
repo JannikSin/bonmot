@@ -335,3 +335,22 @@ test("buildFortressSession: kn:-only, deduped, capped, kind by progress", async 
   const anIntro = s.items.find((i) => i.kind === "intro");
   if (anIntro) assert.ok(!progress.has(anIntro.id), "intro cards are unseen");
 });
+
+test("buildFortressSession: due cards claim the cap before any extras", async () => {
+  const { buildFortressSession } = await import("../app/views/review.js");
+  const now = new Date("2026-08-01T00:00:00Z");
+  const cards = [];
+  for (let i = 0; i < 80; i++) cards.push({ id: `kn:f:${i}`, deck: "f", prompt: "p", answer: "a", source: "s" });
+  const reviewBank = { cards, byId: new Map(cards.map((c) => [c.id, c])) };
+  const progress = new Map();
+  const past = new Date(now - 30 * 864e5);
+  // 50 due, 20 seen today (not due), 10 never seen
+  for (let i = 0; i < 50; i++) progress.set(`kn:f:${i}`, grade(newProgress(`kn:f:${i}`, past), "good", past));
+  for (let i = 50; i < 70; i++) progress.set(`kn:f:${i}`, grade(newProgress(`kn:f:${i}`, now), "good", now));
+  const s = buildFortressSession(reviewBank, progress, now);
+  assert.equal(s.items.length, 40);
+  assert.ok(
+    s.items.every((i) => Number(i.id.split(":")[2]) < 50),
+    "with 40+ due, every slot is a due card",
+  );
+});

@@ -134,6 +134,14 @@ async function boot() {
     }
   });
 
+  // An installed PWA often resumes from memory instead of reloading, so
+  // yesterday's done screen would sit there all morning. Redraw Today on
+  // resume only when the day has rolled over (a same-day redraw would wipe
+  // a half-typed answer).
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && route === "today" && todayView && todayView.isStale()) render();
+  });
+
   navEl.addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-route]");
     if (!btn) return;

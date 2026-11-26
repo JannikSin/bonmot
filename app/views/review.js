@@ -50,19 +50,19 @@ export function buildReviewSession(reviewBank, progress, now, deckId = null) {
 }
 
 // Fortress: random instances from the ENTIRE library, interleaved, so one
-// session defends every deck. Due cards first (uncapped into the pool),
+// session defends every deck. Due cards claim the capped slots first,
 // then a random sample of already-known cards for extra defense, plus a
-// few new, all shuffled together and capped. Exported so the pool logic
-// is testable; the view calls it with its own bank/progress.
+// few new; the chosen set is shuffled together so decks interleave.
+// Exported so the pool logic is testable; the view calls it with its own
+// bank/progress.
 export function buildFortressSession(reviewBank, progress, now) {
   const learning = [...progress.values()].filter((p) => p.id.startsWith("kn:") && p.state === "learning");
   const due = learning.filter((p) => new Date(p.card.due) <= now).map((p) => p.id);
   const notDue = learning.filter((p) => new Date(p.card.due) > now).map((p) => p.id);
   const fresh = reviewBank.cards.filter((c) => !progress.has(c.id)).map((c) => c.id);
-  const pool = [...new Set([...due, ...sample(notDue, 12), ...sample(fresh, 6)])];
-  const items = shuffle(pool)
-    .slice(0, FORTRESS_CAP)
-    .map((id) => ({ kind: progress.has(id) ? "review" : "intro", id }));
+  const extras = shuffle([...sample(notDue, 12), ...sample(fresh, 6)]);
+  const chosen = [...new Set([...shuffle(due), ...extras])].slice(0, FORTRESS_CAP);
+  const items = shuffle(chosen).map((id) => ({ kind: progress.has(id) ? "review" : "intro", id }));
   return { items, index: 0 };
 }
 
