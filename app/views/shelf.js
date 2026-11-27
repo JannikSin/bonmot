@@ -71,7 +71,7 @@ export function createShelfView(ctx) {
       preview.ok &&
       preview.cleaned.length < progress.size &&
       !confirm(
-        `This backup has ${preview.cleaned.length} words; you currently have ${progress.size}. Replace anyway?`,
+        `This backup has ${preview.cleaned.length} words and cards; you currently have ${progress.size}. Replace anyway?`,
       )
     ) {
       return;
@@ -83,7 +83,7 @@ export function createShelfView(ctx) {
     }
     const note =
       verdict.dropped > 0 ? ` (${verdict.dropped} unrecognized records skipped)` : "";
-    alert(`Backup restored: ${verdict.cleaned.length} words${note}. Reloading.`);
+    alert(`Backup restored: ${verdict.cleaned.length} words and cards${note}. Reloading.`);
     location.reload();
   }
 
