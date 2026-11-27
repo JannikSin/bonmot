@@ -58,6 +58,14 @@ async function boot() {
 
   function go(r) {
     route = r;
+    // Mirror the route into the hash so the shared suggest button can tell
+    // which page a note came from. replaceState: no history entries, no
+    // hashchange, nothing else reads it.
+    try {
+      history.replaceState(null, "", "#/" + r);
+    } catch {
+      /* some embedded contexts refuse replaceState; the label is optional */
+    }
     render();
   }
 
@@ -196,7 +204,7 @@ async function boot() {
     }
   });
 
-  render();
+  go(route);
 }
 
 boot().catch((err) => {
