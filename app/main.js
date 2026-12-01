@@ -186,6 +186,11 @@ async function boot() {
   // right. Clicks the real buttons so it rides the same handler.
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Only the study screens have a card to drive. On the Shelf, Space
+    // would click Export; inside the suggest panel, Enter would grade the
+    // card behind it instead of sending the note.
+    if (route !== "today" && route !== "review" && route !== "placement") return;
+    if (e.target.closest && e.target.closest(".sg-wrap")) return;
     const tag = e.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
     const click = (sel) => {
