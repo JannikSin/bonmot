@@ -151,6 +151,12 @@ export function createTodayView(ctx) {
       return;
     }
     const w = bank.byId.get(item.id);
+    // Safety net (mirrors Review): a word missing from the bank skips
+    // instead of throwing and sticking Today for the whole day.
+    if (!w) {
+      advance();
+      return render(el);
+    }
     const n = (session.index || 0) + 1;
     const total = session.items.length;
     const flagBtn = flagArmed
