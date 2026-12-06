@@ -14,11 +14,12 @@
 // bump, an interrupted post-deploy refresh (a train dipping in and out of
 // signal) can serve a new module and a stale one from network-first and
 // splice them, white-screening on a changed export. Bumping is always safe.
-const CACHE_VERSION = "bonmot-v18";
+const CACHE_VERSION = "bonmot-v19";
 
 const SHELL = [
   "./suggest.css",
   "./suggest.js",
+  "./usage.js",
   "./",
   "./index.html",
   "./manifest.webmanifest",

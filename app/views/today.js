@@ -67,6 +67,7 @@ export function createTodayView(ctx) {
     progress.set(item.id, next);
     await saveProgress(next);
     counts.reviewed++;
+    globalThis.Usage?.event("card-reviewed"); // a count for usage.js, never the card
     if (rating === "good") counts.correct++;
     meta.recent = recordOutcome(meta.recent, rating === "good");
     await saveMeta(meta);
@@ -137,6 +138,7 @@ export function createTodayView(ctx) {
     // completed session, so it must not extend the streak (matches the
     // Review deck guard). Only real work counts.
     if (counts.reviewed + counts.introduced > 0) {
+      globalThis.Usage?.event("session-done");
       markSessionDone(meta, today());
     }
     await saveMeta(meta);

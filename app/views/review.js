@@ -148,6 +148,7 @@ export function createReviewView(ctx) {
     progress.set(item.id, next);
     await saveProgress(next);
     counts.reviewed++;
+    globalThis.Usage?.event("card-reviewed"); // a count for usage.js, never the card
     if (rating === "good") counts.correct++;
     if (rating === "again") sessionLapses.set(item.id, (sessionLapses.get(item.id) || 0) + 1);
     if (dueWithinSession(next, now) && (sessionLapses.get(item.id) || 0) < 3) {
