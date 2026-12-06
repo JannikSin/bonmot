@@ -67,9 +67,12 @@ test("usage: one day is one running aggregate; a session with a good event marks
   assert.deepEqual(day.b["tab:gym"], [2, 2, 1], "pressed in both opens, one of which logged a set");
   assert.deepEqual(day.e, { "set-logged": 1 });
   assert.deepEqual(day.r, { "gym/#": 1 });
+  assert.deepEqual(day.d, { "gym/#": 300 }, "the seconds on a screen go to that screen");
+  assert.deepEqual(day.sl, { long: 1, short: 1 }, "each open is sized, never timed");
+  assert.equal(day.ft, 120, "two minutes from opening to the first set");
   assert.deepEqual(day.seen, ["log", "file", "clock"]);
   const sent = U.payload(day);
-  assert.deepEqual(Object.keys(sent).sort(), ["app", "b", "date", "dev", "e", "h", "opens", "pos", "r", "secs", "seen", "v"]);
+  assert.deepEqual(Object.keys(sent).sort(), ["app", "b", "d", "date", "dev", "e", "ft", "h", "opens", "pos", "r", "sa", "secs", "seen", "sl", "v"]);
   assert.ok(JSON.stringify(sent).length < 4000);
 });
 
@@ -83,6 +86,38 @@ test("usage: a page killed without warning is closed at its last touch, and a cl
   const long = U.openSession(day, t0);
   U.closeSession(day, long, t0 + 9 * 3600000);
   assert.equal(day.secs, 90 + 4 * 3600);
+});
+
+test("usage: screens are counted and timed, by hash route or by the name the app gives; a v1 day upgrades in place", () => {
+  const t0 = new Date(2026, 11, 5, 20, 0).getTime();
+  const day = U.newDay("tally", "2026-12-05", "abcdefabcdef");
+  const s = U.openSession(day, t0, true);
+  U.view(day, s, "home", t0);
+  U.view(day, s, "scorepad", t0 + 20000);
+  U.view(day, s, "scorepad", t0 + 30000);          // the same screen again is not a new view
+  U.view(day, s, "#/settings?x=secret", t0 + 620000);
+  U.closeSession(day, s, t0 + 650000);
+  assert.deepEqual(day.r, { home: 1, scorepad: 1, settings: 1 });
+  assert.deepEqual(day.d, { home: 20, scorepad: 600, settings: 30 });
+  assert.equal(day.sa, 1, "opened from the home screen icon");
+  assert.deepEqual(day.sl, { long: 1 });
+  assert.equal(day.ft, 0, "no good event, so no time to first record");
+  assert.equal(U.route("#/library/money-notes-2026"), "library/money-notes-#");
+  assert.equal(U.route("#/library/money-notes-2026", 1), "library", "depth 1 drops the segment that can name a thing");
+  assert.deepEqual(["glance", "short", "few", "long", "hour"], [3, 30, 200, 900, 4000].map(U.bucket));
+  // a day written by v1 has none of the new fields
+  const old = { v: 1, app: "tally", date: "2026-12-05", dev: "abcdefabcdef", opens: 1, secs: 5, pos: 0, h: {}, b: {}, e: {}, r: {}, seen: [], n: 1, sent: 1 };
+  const s2 = U.openSession(old, t0);
+  U.view(old, s2, "home", t0);
+  U.closeSession(old, s2, t0 + 5000);
+  assert.equal(old.v, 2);
+  assert.deepEqual(old.d, { home: 5 });
+  // a page killed mid-screen: the screen is timed to the last touch
+  const k = U.newDay("tally", "2026-12-05", "abcdefabcdef"), s3 = U.openSession(k, t0);
+  U.view(k, s3, "scorepad", t0);
+  U.click(k, s3, "plus", t0 + 40000);
+  U.closeSession(k, JSON.parse(JSON.stringify(s3)), 0);
+  assert.deepEqual(k.d, { scorepad: 40 });
 });
 
 test("usage: label and event tables are bounded, so a runaway page cannot grow the day without limit", () => {
@@ -160,9 +195,24 @@ test("usage: in the page it counts an open, presses and good events, keeps them 
   assert.equal(p.sent[p.sent.length - 1].body.opens, 2);
 });
 
+test("usage: an app served from the laptop (data-sink=local) posts to its own server and never to the Worker", async () => {
+  const p = fakePage({ host: "192.168.1.20", path: "/", dataset: { sink: "local", app: "karaoke", text: "off" } });
+  p.root.Usage.view("stage");
+  p.root.Usage.event("song-sung");
+  p.document.visibilityState = "hidden";
+  p.fire("visibilitychange");
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(p.sent.length > 0);
+  assert.ok(p.sent.every((x) => x.url === "./usage"), "only the same-origin sink: " + p.sent.map((x) => x.url));
+  assert.equal(p.sent[p.sent.length - 1].body.app, "karaoke");
+  assert.ok("stage" in p.sent[p.sent.length - 1].body.r);
+  assert.ok([...p.ls.keys()].every((k) => k.startsWith("karaoke.usage.")));
+});
+
 test("usage: off on a laptop preview, off when silenced, and Usage.event is always safe to call", () => {
   for (const p of [fakePage({ host: "localhost" }), fakePage({ stored: { "usage.off": "1" } })]) {
     p.root.Usage.event("set-logged");
+    p.root.Usage.view("gym");
     p.fire("click", { target: null });
     assert.equal(p.sent.length, 0);
     assert.equal([...p.ls.keys()].filter((k) => k.includes(".usage.")).length, 0);

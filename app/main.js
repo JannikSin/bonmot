@@ -58,6 +58,7 @@ async function boot() {
 
   function go(r) {
     route = r;
+    globalThis.Usage?.view(r); // usage.js times each screen by its name, never a word on it
     // Mirror the route into the hash so the shared suggest button can tell
     // which page a note came from. replaceState: no history entries, no
     // hashchange, nothing else reads it.

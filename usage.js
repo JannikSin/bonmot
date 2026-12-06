@@ -7,7 +7,10 @@
 // feeding addiction kind of way".
 //
 // What it records, per app, per local day, on this device:
-//   - opens, and the seconds the app was on screen
+//   - opens, and the seconds the app was on screen; how long each open lasted, as five size buckets
+//   - which screen or tab was looked at, how often, and for how many seconds (v2)
+//   - how many seconds passed between opening the app and the first good event (v2)
+//   - how many opens came from the installed home-screen app (v2)
 //   - which hour of the day each open happened
 //   - each press of a button or link, counted under a short stable LABEL
 //   - which labels were on screen at all (so a button nobody presses can be named)
@@ -28,7 +31,10 @@
 //   <script src="./usage.js" data-attrs="data-act,data-tab"></script>
 // Options on the script tag: data-app (default: the folder the page is served under),
 // data-attrs (attributes that name a control, joined with ":"), data-text="off" (never fall back
-// to a caption; for apps whose buttons can show a person's name).
+// to a caption; for apps whose buttons can show a person's name), data-sink="local" (an app served
+// from David's own laptop posts the day to ./usage on that same server, never to the Worker).
+// data-depth="1" keeps only the first #/segment of a route, for an app whose second segment can be
+// a note, a person or a ticker. An app with no #/routes names its screens itself: Usage.view("scorepad").
 // Mark any subtree data-usage-private to keep captions inside it out entirely.
 //
 // Canonical copy: Projects\anvil\usage.js. The copies in the other apps are byte-identical.
@@ -66,12 +72,25 @@
     var cls = clean(String(typeof el.className === "string" ? el.className : "").split(/\s+/)[0]);
     return cls ? tag + "." + cls.slice(0, 30) : tag;
   }
-  function route(hash) {
-    var parts = String(hash || "").replace(/^#\/?/, "").split("?")[0].split("/").slice(0, 2).map(clean).filter(Boolean);
+  function route(hash, depth) {
+    var parts = String(hash || "").replace(/^#\/?/, "").split("?")[0].split("/").slice(0, depth === 1 ? 1 : 2).map(clean).filter(Boolean);
     return parts.join("/").slice(0, 40) || "home";
   }
   function isoDate(d) { function p(n) { return (n < 10 ? "0" : "") + n; } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
-  function newDay(app, date, dev) { return { v: 1, app: app, date: date, dev: dev, opens: 0, secs: 0, pos: 0, h: {}, b: {}, e: {}, r: {}, seen: [], n: 0, sent: 0 }; }
+  function newDay(app, date, dev) { return { v: 2, app: app, date: date, dev: dev, opens: 0, secs: 0, pos: 0, ft: 0, sa: 0, h: {}, b: {}, e: {}, r: {}, d: {}, sl: {}, seen: [], n: 0, sent: 0 }; }
+  // a day begun by v1 of this file gains the v2 fields in place
+  function upgrade(day) {
+    if (day && day.v !== 2) { day.v = 2; day.ft = day.ft || 0; day.sa = day.sa || 0; day.d = day.d || {}; day.sl = day.sl || {}; }
+    return day;
+  }
+  function add(map, key, n, max) {
+    if (!key || !(n > 0)) return;
+    if (!(key in map) && Object.keys(map).length >= max) key = "other";
+    map[key] = (map[key] || 0) + n;
+  }
+  function secsBetween(a, b) { return Math.max(0, Math.min(MAX_SESSION_SECS, Math.round((b - a) / 1000))); }
+  // how long one open lasted, as a size and never a list of times
+  function bucket(secs) { return secs < 10 ? "glance" : secs < 60 ? "short" : secs < 300 ? "few" : secs < 1800 ? "long" : "hour"; }
   function bump(map, key, max) {
     if (!key) return;
     if (!(key in map) && Object.keys(map).length >= max) key = "other";
@@ -79,9 +98,11 @@
   }
   // A session is one stretch of the app being on screen. It lives beside the day so a page iOS
   // kills without warning still gets counted on the next open.
-  function openSession(day, now) {
+  function openSession(day, now, standalone) {
+    upgrade(day);
     day.opens++; bump(day.h, String(new Date(now).getHours()), 24); day.n++;
-    return { date: day.date, t0: now, last: now, labels: {}, pos: 0 };
+    if (standalone) day.sa++;
+    return { date: day.date, t0: now, last: now, labels: {}, pos: 0, rt: "", rt0: now, f: -1 };
   }
   function click(day, sess, label, now) {
     if (!label) return;
@@ -94,9 +115,20 @@
     name = clean(name);
     if (!name) return;
     bump(day.e, name, MAX_EVENTS); day.n++;
-    if (sess) { sess.pos++; sess.last = now; }
+    if (sess) { if (!sess.pos) sess.f = secsBetween(sess.t0, now); sess.pos++; sess.last = now; }
   }
-  function view(day, sess, hash, now) { bump(day.r, route(hash), MAX_ROUTES); day.n++; if (sess) sess.last = now; }
+  // the seconds spent on the screen being left go to that screen
+  function settle(day, sess, now) {
+    if (sess && sess.rt) add(upgrade(day).d, sess.rt, secsBetween(sess.rt0, now), MAX_ROUTES);
+    if (sess) sess.rt0 = now;
+  }
+  function view(day, sess, hash, now, depth) {
+    var name = route(hash, depth);
+    if (sess && sess.rt === name) return;
+    settle(day, sess, now);
+    bump(day.r, name, MAX_ROUTES); day.n++;
+    if (sess) { sess.rt = name; sess.last = now; }
+  }
   function see(day, labels) {
     for (var i = 0; i < labels.length && day.seen.length < MAX_SEEN; i++)
       if (labels[i] && day.seen.indexOf(labels[i]) === -1) { day.seen.push(labels[i]); day.n++; }
@@ -106,9 +138,12 @@
   // lets the report say which buttons sit on the path to a logged set, with no event stream kept.
   function closeSession(day, sess, now) {
     if (!sess) return;
-    var end = Math.max(sess.last || sess.t0, now || 0);
-    day.secs += Math.max(0, Math.min(MAX_SESSION_SECS, Math.round((end - sess.t0) / 1000)));
-    if (sess.pos > 0) day.pos++;
+    var end = Math.max(sess.last || sess.t0, now || 0), secs = secsBetween(sess.t0, end);
+    upgrade(day);
+    day.secs += secs;
+    bump(day.sl, bucket(secs), 5);
+    settle(day, sess, Math.min(end, sess.t0 + MAX_SESSION_SECS * 1000));
+    if (sess.pos > 0) { day.pos++; if (sess.f >= 0) day.ft += sess.f; }
     Object.keys(sess.labels).forEach(function (l) { var row = day.b[l]; if (row) { row[1]++; if (sess.pos > 0) row[2]++; } });
     day.n++;
   }
@@ -120,21 +155,23 @@
     return out;
   }
 
-  var core = { clean: clean, labelOf: labelOf, route: route, isoDate: isoDate, newDay: newDay, openSession: openSession, click: click, event: event, view: view, see: see, closeSession: closeSession, payload: payload, prune: prune, CLICKABLE: CLICKABLE };
+  var core = { clean: clean, labelOf: labelOf, route: route, isoDate: isoDate, newDay: newDay, openSession: openSession, click: click, event: event, view: view, see: see, closeSession: closeSession, upgrade: upgrade, bucket: bucket, payload: payload, prune: prune, CLICKABLE: CLICKABLE };
   if (typeof module !== "undefined" && module.exports) { module.exports = core; return; }
 
   // ------------------------------------------------------------------ the browser half
-  var noop = { event: function () {}, core: core };
+  var noop = { event: function () {}, view: function () {}, core: core };
   root.Usage = noop;
   var doc = root.document, ls;
   try { ls = root.localStorage; if (ls.getItem("usage.off") === "1") return; } catch (e) { return; }
   var tag = doc.currentScript || doc.querySelector('script[src*="usage.js"]');
   var cfg = (tag && tag.dataset) || {};
   // real use only: a laptop preview or a test server is not David using the app
-  if (!/\.github\.io$/.test(root.location.hostname) && cfg.dev !== "on") return;
+  var LOCAL = cfg.sink === "local";
+  if (!/\.github\.io$/.test(root.location.hostname) && cfg.dev !== "on" && !LOCAL) return;
   var APP = clean(cfg.app || root.location.pathname.split("/").filter(Boolean)[0] || "").replace(/[^a-z-]/g, "");
   if (!APP) return;
   var OPTS = { attrs: (cfg.attrs || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean), text: cfg.text !== "off" };
+  var DEPTH = cfg.depth === "1" ? 1 : 2;
   var K = APP + ".usage.";
 
   function get(k, d) { try { var v = JSON.parse(ls.getItem(K + k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -146,7 +183,10 @@
   }
   var DEV = devId(), days = get("days", {}), sess = null, lastScan = 0;
   function today() { return isoDate(new Date()); }
-  function dayFor(date) { return days[date] || (days[date] = newDay(APP, date, DEV)); }
+  function dayFor(date) { return upgrade(days[date] || (days[date] = newDay(APP, date, DEV))); }
+  function standalone() {
+    try { return !!(root.navigator.standalone || (root.matchMedia && root.matchMedia("(display-mode: standalone)").matches)); } catch (e) { return false; }
+  }
   function save() { set("days", days); set("open", sess); }
 
   function scan() {
@@ -162,8 +202,8 @@
     // a session the last page never got to close (iOS discarded it) is closed now, at its last touch
     var left = get("open", null);
     if (left && left.date && days[left.date]) closeSession(days[left.date], left, 0);
-    sess = openSession(dayFor(today()), Date.now());
-    view(dayFor(sess.date), sess, root.location.hash, Date.now());
+    sess = openSession(dayFor(today()), Date.now(), standalone());
+    view(dayFor(sess.date), sess, root.location.hash, Date.now(), DEPTH);
     days = prune(days, today());
     save();
     flush();
@@ -188,7 +228,7 @@
       var mark = day.n;
       sending[date] = 1;
       // text/plain keeps this a simple request (no preflight); keepalive lets it finish after the page hides
-      root.fetch(WORKER + "/usage", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(payload(day)), keepalive: true, credentials: "omit" })
+      root.fetch(LOCAL ? "./usage" : WORKER + "/usage", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(payload(day)), keepalive: true, credentials: "omit" })
         .then(function (res) {
           var again = sending[date] === 2;
           delete sending[date];
@@ -210,7 +250,7 @@
       save();
     } catch (err) { /* never break a tap */ }
   }, true);
-  root.addEventListener("hashchange", function () { try { if (sess) { view(dayFor(sess.date), sess, root.location.hash, Date.now()); save(); } } catch (e) { /* ignore */ } });
+  root.addEventListener("hashchange", function () { try { if (sess) { view(dayFor(sess.date), sess, root.location.hash, Date.now(), DEPTH); save(); } } catch (e) { /* ignore */ } });
   doc.addEventListener("visibilitychange", function () { try { if (doc.visibilityState === "hidden") stop(); else start(); } catch (e) { /* ignore */ } });
   root.addEventListener("pagehide", function () { try { stop(); } catch (e) { /* ignore */ } });
   root.addEventListener("online", function () { try { flush(); } catch (e) { /* ignore */ } });
@@ -218,6 +258,8 @@
   root.Usage = {
     // the app reports a good thing that just happened: Usage.event("set-logged")
     event: function (name) { try { if (!sess) start(); event(dayFor(sess.date), sess, name, Date.now()); save(); } catch (e) { /* never break the app */ } },
+    // the app names the screen or tab now showing, when it has no #/route to read: Usage.view("scorepad")
+    view: function (name) { try { if (!sess) start(); view(dayFor(sess.date), sess, name, Date.now()); save(); } catch (e) { /* never break the app */ } },
     core: core
   };
   try { if (doc.visibilityState !== "hidden") start(); } catch (e) { /* ignore */ }
